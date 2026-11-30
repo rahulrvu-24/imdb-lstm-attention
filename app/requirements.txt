@@ -1,0 +1,6 @@
+# Installed by the Hugging Face Space on top of Gradio.
+imdb-lstm @ git+https://github.com/rahulrvu-24/imdb-lstm-attention.git
+tensorflow-cpu>=2.16
+scikit-learn>=1.3
+huggingface_hub>=0.24
+pandas>=2.0
