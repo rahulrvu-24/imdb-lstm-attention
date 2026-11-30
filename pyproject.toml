@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "imdb-lstm"
-version = "0.1.0"
+version = "1.0.0"
 description = "LSTM vs BiLSTM vs BiLSTM-Attention on IMDB: pretrained embeddings, robustness tests and a live demo."
 readme = "README.md"
 license = "MIT"

@@ -7,7 +7,7 @@ embeddings, head+tail truncation and a star-rating head, and tests them on revie
 that people rewrote to flip the sentiment.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 ARCHITECTURES = ("lstm", "bilstm", "bilstm_attention")
 EMBEDDINGS = ("scratch", "glove", "imdb_w2v")
