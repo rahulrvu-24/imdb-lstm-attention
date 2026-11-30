@@ -1,0 +1,14 @@
+# A 2-minute check that the whole pipeline runs: tiny data, 1 epoch, 1 seed.
+data_root: data/aclImdb
+robustness_dir: data/robustness
+vocab_size: 5000
+max_len: 120
+embed_dim: 50
+hidden: 16
+attn_units: 8
+max_epochs: 1
+seeds: [42]
+embeddings: [scratch, imdb_w2v]
+truncations: [head_tail]
+w2v_epochs: 1
+out_dir: outputs_smoke

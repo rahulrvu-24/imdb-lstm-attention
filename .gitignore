@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- imdb-lstm-attention ----
+# Root-anchored so a package folder with the same name is still tracked.
+/data/
+/outputs*/
+/artifacts/
+/models/
+/checkpoints/
+*.tar.gz
+*.zip
+*.parquet
+*.npz
+*.npy
+
+# Model weights live on the Hugging Face Hub.
+*.keras
+*.h5
+*.weights.h5
+*.joblib
+*.pkl
+*.bin
+*.safetensors
+*.onnx
+
+# Secrets: tokens belong in Kaggle Secrets and the Space settings only.
+.env
+.env.*
+*.token
+kaggle.json
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

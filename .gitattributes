@@ -1,0 +1,5 @@
+# Store text files with LF endings so Windows and Linux commits give clean diffs.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.ipynb text eol=lf

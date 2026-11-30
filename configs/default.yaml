@@ -1,0 +1,31 @@
+# Full experiment, run on Kaggle (GPU). Every key is optional: missing keys use the
+# defaults in imdb_lstm/config.py.
+
+data_root: data/aclImdb
+robustness_dir: data/robustness
+glove_path: null   # null = search /kaggle/input for glove.6B.300d.txt
+
+vocab_size: 30000
+max_len: 400
+truncation: head_tail
+
+embed_dim: 300
+hidden: 128
+attn_units: 64
+dropout: 0.4
+spatial_dropout: 0.2
+rating_weight: 0.5
+
+lr: 0.001
+batch: 64
+max_epochs: 8
+patience: 2
+seeds: [42, 7, 2024]
+
+# Main grid: 3 architectures x 3 embeddings, head+tail truncation.
+# The head-only ablation reuses the best embedding (see imdb_lstm.train).
+architectures: [lstm, bilstm, bilstm_attention]
+embeddings: [scratch, glove, imdb_w2v]
+truncations: [head_tail, head]
+
+out_dir: outputs

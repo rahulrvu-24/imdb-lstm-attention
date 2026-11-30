@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imdb-lstm"
+version = "0.1.0"
+description = "LSTM vs BiLSTM vs BiLSTM-Attention on IMDB: pretrained embeddings, robustness tests and a live demo."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Rahul Kiran" }]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "scikit-learn>=1.3",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+# Tests and lint. TensorFlow tests are skipped when TensorFlow is not installed.
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+# Training and evaluation (Kaggle already has TensorFlow and Keras 3).
+ml = [
+    "tensorflow>=2.16",
+    "gensim>=4.3",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "huggingface_hub>=0.24",
+]
+# The Hugging Face Space.
+app = [
+    "tensorflow-cpu>=2.16; platform_system == 'Linux'",
+    "gradio>=4.40",
+    "huggingface_hub>=0.24",
+]
+
+[project.urls]
+Repository = "https://github.com/rahulrvu-24/imdb-lstm-attention"
+
+[tool.setuptools.packages.find]
+include = ["imdb_lstm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B905"]  # zip() without strict= is fine for equal-length columns
+
+[tool.ruff.lint.isort]
+known-first-party = ["imdb_lstm"]
