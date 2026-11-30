@@ -66,6 +66,7 @@ def build_model(
     rating_weight: float = 0.5,
     lr: float = 1e-3,
     clipnorm: float = 1.0,
+    compile: bool = True,
 ) -> keras.Model:
     """A compiled model with outputs ``sentiment`` (P(positive)) and ``rating``
     ((stars - 1) / 9, so 0 = 1 star and 1 = 10 stars)."""
@@ -93,6 +94,8 @@ def build_model(
     rating = layers.Dense(1, activation="sigmoid", name="rating")(x)
 
     model = keras.Model(inp, {"sentiment": sentiment, "rating": rating}, name=arch)
+    if not compile:  # inference only (the app); skips the optimizer
+        return model
     model.compile(
         optimizer=keras.optimizers.Adam(lr, clipnorm=clipnorm),
         loss={"sentiment": "binary_crossentropy", "rating": "mse"},

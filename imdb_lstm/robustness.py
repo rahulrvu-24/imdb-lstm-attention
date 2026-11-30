@@ -137,9 +137,15 @@ def evaluate_pairs(
     """
     p_orig = np.asarray(predict(list(pairs.original_text)), dtype=float)
     p_edit = np.asarray(predict(list(pairs.edited_text)), dtype=float)
-    ok_orig = (p_orig >= threshold).astype(int) == pairs.original_label.to_numpy()
-    ok_edit = (p_edit >= threshold).astype(int) == pairs.edited_label.to_numpy()
-    frame = pd.DataFrame({"source": pairs.source, "orig": ok_orig, "edit": ok_edit})
+    return score_pairs(pairs, p_orig, p_edit, threshold)
+
+
+def score_pairs(pairs: pd.DataFrame, p_orig: np.ndarray, p_edit: np.ndarray,
+                threshold: float = 0.5) -> pd.DataFrame:
+    """``evaluate_pairs`` for predictions that were already made."""
+    ok_orig = (np.asarray(p_orig) >= threshold).astype(int) == pairs.original_label.to_numpy()
+    ok_edit = (np.asarray(p_edit) >= threshold).astype(int) == pairs.edited_label.to_numpy()
+    frame = pd.DataFrame({"source": pairs.source.to_numpy(), "orig": ok_orig, "edit": ok_edit})
     frame["both"] = frame.orig & frame.edit
     out = frame.groupby("source")[["orig", "edit", "both"]].mean() * 100
     out.loc["all"] = frame[["orig", "edit", "both"]].mean() * 100
