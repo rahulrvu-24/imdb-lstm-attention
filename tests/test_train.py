@@ -62,3 +62,14 @@ def test_prepare_then_run(tiny_cfg):
 def test_run_spec_ids():
     s = RunSpec("lstm", "glove", "head", 7)
     assert s.run_id == "lstm__glove__head__s7" and s.group == "lstm__glove__head"
+
+
+def test_cli_plan_honours_seeds_and_shard(capsys):
+    from pathlib import Path
+
+    from imdb_lstm.train import main
+
+    cfg = Path(__file__).resolve().parents[1] / "configs" / "default.yaml"
+    assert main(["plan", "--config", str(cfg), "--seeds", "42", "--shard", "0/2"]) == 0
+    ids = capsys.readouterr().out.split()
+    assert len(ids) == 6 and all(i.endswith("__s42") for i in ids)    # 12 runs, half of them

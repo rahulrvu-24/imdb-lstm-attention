@@ -336,8 +336,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shard", default=None, help="i/n: run every n-th run from i")
     parser.add_argument("--glove-path", default=None)
     parser.add_argument("--out-dir", default=None)
+    parser.add_argument("--seeds", default=None, help="comma-separated, e.g. 42,7")
     args = parser.parse_args(argv)
-    cfg = Config.load(args.config, glove_path=args.glove_path, out_dir=args.out_dir)
+    seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else None
+    cfg = Config.load(args.config, glove_path=args.glove_path, out_dir=args.out_dir, seeds=seeds)
 
     if args.command == "plan":
         for spec in shard(plan_runs(cfg), args.shard):
