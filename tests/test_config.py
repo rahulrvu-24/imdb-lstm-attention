@@ -26,6 +26,7 @@ def test_overrides_win_over_the_file():
 @pytest.mark.parametrize(
     "bad",
     [{"architectures": ["gru"]}, {"embeddings": []}, {"truncation": "middle"},
+     {"ablation_truncation": "tail"}, {"ablation_embedding": "bert"},
      {"val_frac": 0.9}, {"max_len": 1}],
 )
 def test_invalid_values_are_rejected(bad):
@@ -38,3 +39,11 @@ def test_unknown_keys_are_rejected(tmp_path):
     path.write_text("max_epoch: 3\n", encoding="utf-8")  # typo for max_epochs
     with pytest.raises(ValueError, match="max_epoch"):
         Config.load(path)
+
+
+def test_used_truncations_and_embeddings_include_the_ablation():
+    cfg = Config(embeddings=["scratch", "imdb_w2v"], ablation_embedding="glove")
+    assert cfg.truncations_used == ["head_tail", "head"]
+    assert cfg.embeddings_used == ["scratch", "imdb_w2v", "glove"]
+    off = Config(ablation_truncation=None)
+    assert off.truncations_used == ["head_tail"] and "glove" in off.embeddings_used

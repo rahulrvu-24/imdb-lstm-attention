@@ -19,10 +19,11 @@ class Config:
     glove_path: str | None = None          # glove.6B.300d.txt; required for "glove"
     val_frac: float = 0.10                  # held out from train, split by movie
     split_seed: int = 42
+    max_train: int | None = None            # cap reviews per split (smoke tests only)
     # text encoding
     vocab_size: int = 30_000                # incl. <pad>=0 and <unk>=1
     max_len: int = 400
-    truncation: str = "head_tail"
+    truncation: str = "head_tail"           # main grid
     # model (CIE-3 values unless noted)
     embed_dim: int = 300                    # CIE-3 used 128; 300 matches GloVe
     hidden: int = 128
@@ -40,7 +41,9 @@ class Config:
     # the experiment grid
     architectures: list[str] = field(default_factory=lambda: list(ARCHITECTURES))
     embeddings: list[str] = field(default_factory=lambda: list(EMBEDDINGS))
-    truncations: list[str] = field(default_factory=lambda: list(TRUNCATIONS))
+    # truncation ablation: every architecture again with this truncation and embedding
+    ablation_truncation: str | None = "head"
+    ablation_embedding: str = "glove"
     # word2vec trained on IMDB train + unlabelled reviews
     w2v_epochs: int = 5
     w2v_min_count: int = 3
@@ -49,9 +52,12 @@ class Config:
     def __post_init__(self) -> None:
         _check_subset("architectures", self.architectures, ARCHITECTURES)
         _check_subset("embeddings", self.embeddings, EMBEDDINGS)
-        _check_subset("truncations", self.truncations, TRUNCATIONS)
-        if self.truncation not in TRUNCATIONS:
-            raise ValueError(f"truncation must be one of {TRUNCATIONS}, got {self.truncation!r}")
+        for name in ("truncation", "ablation_truncation"):
+            value = getattr(self, name)
+            if value is not None and value not in TRUNCATIONS:
+                raise ValueError(f"{name} must be one of {TRUNCATIONS}, got {value!r}")
+        if self.ablation_embedding not in EMBEDDINGS:
+            raise ValueError(f"ablation_embedding must be one of {EMBEDDINGS}")
         if not 0 < self.val_frac < 0.5:
             raise ValueError(f"val_frac must be between 0 and 0.5, got {self.val_frac}")
         if self.vocab_size < 3 or self.max_len < 2:
@@ -72,6 +78,16 @@ class Config:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+    @property
+    def truncations_used(self) -> list[str]:
+        extra = [self.ablation_truncation] if self.ablation_truncation else []
+        return list(dict.fromkeys([self.truncation, *extra]))
+
+    @property
+    def embeddings_used(self) -> list[str]:
+        extra = [self.ablation_embedding] if self.ablation_truncation else []
+        return list(dict.fromkeys([*self.embeddings, *extra]))
 
 
 def _check_subset(name: str, values: list[str], allowed: tuple[str, ...]) -> None:

@@ -22,10 +22,11 @@ max_epochs: 8
 patience: 2
 seeds: [42, 7, 2024]
 
-# Main grid: 3 architectures x 3 embeddings, head+tail truncation.
-# The head-only ablation reuses the best embedding (see imdb_lstm.train).
+# Main grid: 3 architectures x 3 embeddings x 3 seeds, head+tail truncation (27 runs).
 architectures: [lstm, bilstm, bilstm_attention]
 embeddings: [scratch, glove, imdb_w2v]
-truncations: [head_tail, head]
+# Truncation ablation: the 3 architectures again with first-400 truncation (9 runs).
+ablation_truncation: head
+ablation_embedding: glove
 
 out_dir: outputs
