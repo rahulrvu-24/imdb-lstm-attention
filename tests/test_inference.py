@@ -11,27 +11,6 @@ from imdb_lstm.inference import highlight_html
 pytest.importorskip("tensorflow")
 
 
-@pytest.fixture(scope="module")
-def artifacts(tmp_path_factory):
-    pytest.importorskip("matplotlib")
-    from conftest import build_synthetic
-
-    from imdb_lstm.config import Config
-    from imdb_lstm.evaluate import evaluate
-    from imdb_lstm.export import export
-    from imdb_lstm.train import prepare, run_all
-
-    base = tmp_path_factory.mktemp("pipeline")
-    root, rob = build_synthetic(base)
-    cfg = Config(data_root=str(root), robustness_dir=str(rob), out_dir=str(base / "out"),
-                 vocab_size=40, max_len=20, embed_dim=8, hidden=4, attn_units=4, max_epochs=1,
-                 batch=16, seeds=[1], embeddings=["scratch"], ablation_truncation=None)
-    prepare(cfg)
-    run_all(cfg)
-    evaluate(cfg, base / "reports", erasure_n=10)
-    return export(cfg, base / "artifacts", base / "reports"), cfg
-
-
 def test_predictor_analyses_a_review(artifacts):
     from imdb_lstm.inference import Predictor
 

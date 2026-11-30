@@ -47,7 +47,21 @@ python -m imdb_lstm.export --config configs/default.yaml --dest artifacts \
     --push <hf-user>/imdb-lstm-attention                          # needs HF_TOKEN
 ```
 
-## 5. Run the app locally
+## 5. Publish the browser app (free Static Space)
+
+Hugging Face Spaces that run Python need a paid plan, so the public demo runs the
+models in the browser: `app/web` is a JavaScript port of the inference code, checked
+against Keras by `tests/test_web.py`.
+
+```bash
+python -m imdb_lstm.web --from-hub <hf-user>/imdb-lstm-attention --dest space \
+    --push-space <hf-user>/imdb-lstm-attention                    # needs HF_TOKEN
+```
+
+To preview it locally: `python -m http.server -d space 8000`, then open
+http://localhost:8000.
+
+## 6. Run the Gradio app locally (optional)
 
 ```bash
 pip install gradio
