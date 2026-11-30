@@ -50,6 +50,7 @@ include = ["imdb_lstm*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning:keras.*"]
 
 [tool.ruff]
 line-length = 100
