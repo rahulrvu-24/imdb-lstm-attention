@@ -1,0 +1,54 @@
+{
+  "best_embedding": "glove",
+  "final_runs": {
+    "lstm": "lstm__glove__head_tail",
+    "bilstm": "bilstm__glove__head_tail",
+    "bilstm_attention": "bilstm_attention__glove__head_tail"
+  },
+  "headline": [
+    {
+      "model": "lstm",
+      "test_acc": 88.17,
+      "std": 0.82
+    },
+    {
+      "model": "bilstm",
+      "test_acc": 88.06,
+      "std": 0.84
+    },
+    {
+      "model": "bilstm_attention",
+      "test_acc": 90.18,
+      "std": 0.49
+    },
+    {
+      "model": "tfidf",
+      "test_acc": 90.54,
+      "std": null
+    },
+    {
+      "model": "ensemble",
+      "test_acc": 91.38,
+      "std": 0.18
+    }
+  ],
+  "ensemble_weights": {
+    "7": 0.4,
+    "42": 0.5,
+    "2024": 0.5
+  },
+  "robust_overlap": {
+    "removed_from_train": 491,
+    "also_in_test": 1
+  },
+  "embedding_coverage": {
+    "glove": 0.9666644442962864,
+    "imdb_w2v": 1.0
+  },
+  "sizes": {
+    "train": 21996,
+    "val": 2513,
+    "test": 25000,
+    "unsup": 50000
+  }
+}
