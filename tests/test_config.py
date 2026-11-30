@@ -12,7 +12,7 @@ def test_defaults_are_valid():
     assert cfg.truncation == "head_tail" and cfg.seeds == [42, 7, 2024]
 
 
-@pytest.mark.parametrize("name", ["default.yaml", "smoke.yaml"])
+@pytest.mark.parametrize("name", ["default.yaml", "smoke.yaml", "cpu.yaml"])
 def test_shipped_configs_load(name):
     cfg = Config.load(CONFIGS / name)
     assert cfg.architectures == ["lstm", "bilstm", "bilstm_attention"]

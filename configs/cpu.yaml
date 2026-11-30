@@ -1,0 +1,30 @@
+# Reduced experiment for a CPU-only session, used when no GPU is available:
+# one seed, at most 4 epochs, CIE-3's 20k vocabulary and batches of 128.
+# 3 architectures x 3 embeddings (9 runs) + 3 truncation-ablation runs = 12 runs.
+data_root: data/aclImdb
+robustness_dir: data/robustness
+glove_path: null   # null = search /kaggle/input, else gensim's downloader
+
+vocab_size: 20000
+max_len: 400
+truncation: head_tail
+
+embed_dim: 300
+hidden: 128
+attn_units: 64
+dropout: 0.4
+spatial_dropout: 0.2
+rating_weight: 0.5
+
+lr: 0.001
+batch: 128
+max_epochs: 4
+patience: 1
+seeds: [42]
+
+architectures: [lstm, bilstm, bilstm_attention]
+embeddings: [scratch, glove, imdb_w2v]
+ablation_truncation: head
+ablation_embedding: glove
+
+out_dir: outputs_cpu
