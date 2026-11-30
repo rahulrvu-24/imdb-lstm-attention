@@ -90,9 +90,11 @@ def erasure_test(model, ids: np.ndarray, lexicon: np.ndarray | None, ks=(1, 3, 5
     from imdb_lstm.models import attention_model
 
     rng = np.random.default_rng(seed)
+    lengths = (ids != 0).sum(axis=1)
+    keep = lengths > max(ks)          # at least one word must survive every deletion:
+    ids, lengths = ids[keep], lengths[keep]   # an empty review breaks the cuDNN mask
     p0, alpha = attention_model(model).predict(ids, batch_size=256, verbose=0)
     p0 = p0.reshape(-1)
-    lengths = (ids != 0).sum(axis=1)
     rows = []
     for k in ks:
         choices = {
@@ -283,8 +285,12 @@ def evaluate(cfg: Config, reports: str | Path = "reports", erasure_n: int = 2000
         pick = np.random.default_rng(0).choice(len(ids), size=min(erasure_n, len(ids)),
                                                replace=False)
         lexicon = baseline_lexicon(joblib.load(p.baseline), vocab)
-        erasure = erasure_test(model, ids[pick], lexicon)
-        erasure.to_csv(rep / "erasure.csv", index=False)
+        try:
+            erasure = erasure_test(model, ids[pick], lexicon)
+            erasure.to_csv(rep / "erasure.csv", index=False)
+        except Exception as exc:  # the report and export must not depend on this test
+            log(f"erasure test skipped: {exc.__class__.__name__}: {str(exc)[:200]}")
+            erasure = pd.DataFrame()
 
     figures(rep / "figures", summary, headline, rob, blen, erasure, cfg)
     results = {

@@ -29,6 +29,22 @@ def test_erase_deletes_positions_and_repads():
     assert erase(ids, [np.array([1, 3])]).tolist() == [[5, 7, 0, 0, 0, 0]]
 
 
+def test_erasure_never_empties_a_review():
+    pytest.importorskip("tensorflow")
+    from imdb_lstm.evaluate import erasure_test
+    from imdb_lstm.models import build_model
+
+    model = build_model("bilstm_attention", vocab_size=30, max_len=20, embed_dim=4, hidden=3,
+                        attn_units=2)
+    ids = np.zeros((3, 20), dtype="int32")
+    ids[0, :3] = [5, 6, 7]                    # shorter than k = 10: left out
+    ids[1, :15] = np.arange(2, 17)
+    ids[2, :20] = np.arange(2, 22)
+    res = erasure_test(model, ids, lexicon=np.linspace(0, 1, 30), ks=(1, 10))
+    assert set(res.method) == {"attention", "random", "baseline words"}
+    assert res.flip_rate.between(0, 100).all()
+
+
 def test_length_buckets():
     b = length_bucket(np.array([10, 200, 350, 900]), 400)
     assert list(b) == ["<=150", "151-300", "301-400", ">400 (cut)"]
